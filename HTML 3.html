@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>State-Driven To-Do List</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #ef4444;
+      --border: #e2e8f0;
+      --done: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 3rem 1rem;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      background: var(--card);
+      width: 100%;
+      max-width: 520px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      padding: 1.75rem;
+      height: fit-content;
+    }
+
+    header {
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Create Form */
+    .todo-form {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .todo-input {
+      flex: 1;
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .todo-input:focus {
+      border-color: var(--primary);
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 0 1.25rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-add:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Filters & Stats */
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filters {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .filter-btn:hover {
+      background: var(--bg);
+    }
+
+    .filter-btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: #bfdbfe;
+    }
+
+    .task-count {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    /* Task List */
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      gap: 0.75rem;
+      transition: background 0.15s;
+    }
+
+    .todo-item:hover {
+      background: #f8fafc;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .todo-checkbox {
+      width: 1.1rem;
+      height: 1.1rem;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .todo-text {
+      font-size: 0.95rem;
+      word-break: break-word;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--done);
+    }
+
+    .edit-input {
+      flex: 1;
+      padding: 0.3rem 0.5rem;
+      font-size: 0.95rem;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .todo-actions {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .action-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0.25rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .action-btn:hover {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .action-btn.delete:hover {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      margin-top: 1.25rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .clear-btn:hover {
+      color: var(--danger);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    <header>
+      <h1>Task Manager</h1>
+      <p>Double-click a task or click Edit to update</p>
+    </header>
+
+    <!-- CREATE -->
+    <form id="todo-form" class="todo-form">
+      <input
+        type="text"
+        id="todo-input"
+        class="todo-input"
+        placeholder="Add a new task..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn-add">Add</button>
+    </form>
+
+    <!-- FILTER CONTROLS -->
+    <div class="controls">
+      <div id="filter-group" class="filters">
+        <button type="button" class="filter-btn active" data-filter="all">All</button>
+        <button type="button" class="filter-btn" data-filter="active">Active</button>
+        <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+      </div>
+      <span id="task-count" class="task-count">0 items left</span>
+    </div>
+
+    <!-- READ / UPDATE / DELETE TARGET -->
+    <ul id="todo-list" class="todo-list"></ul>
+
+    <footer>
+      <button type="button" id="clear-completed" class="clear-btn">Clear completed</button>
+    </footer>
+  </main>
+
+  <script>
+    // ==========================================
+    // 1. STATE MANAGEMENT & LOCAL STORAGE
+    // ==========================================
+    const STORAGE_KEY = 'vanilla_todo_state_v1';
+
+    const state = {
+      todos: loadFromStorage(),
+      filter: 'all',      // 'all' | 'active' | 'completed'
+      editingId: null     // Tracks which item is currently in edit mode
+    };
+
+    function loadFromStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        console.error('Failed to parse localStorage:', err);
+        return [];
+      }
+    }
+
+    function saveToStorage() {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state.todos));
+    }
+
+    // Single entry point for state updates
+    function setState(updater) {
+      updater();
+      saveToStorage();
+      render();
+    }
+
+    // ==========================================
+    // 2. CRUD OPERATIONS
+    // ==========================================
+    function addTodo(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      setState(() => {
+        state.todos.unshift({
+          id: Date.now().toString(),
+          text: trimmed,
+          completed: false
+        });
+      });
+    }
+
+    function toggleTodo(id) {
+      setState(() => {
+        const todo = state.todos.find(t => t.id === id);
+        if (todo) todo.completed = !todo.completed;
+      });
+    }
+
+    function deleteTodo(id) {
+      setState(() => {
+        state.todos = state.todos.filter(t => t.id !== id);
+        if (state.editingId === id) state.editingId = null;
+      });
+    }
+
+    function startEditing(id) {
+      state.editingId = id;
+      render();
+    }
+
+    function commitEdit(id, newText) {
+      const trimmed = newText.trim();
+      setState(() => {
+        if (!trimmed) {
+          // Delete task if edited text is cleared
+          state.todos = state.todos.filter(t => t.id !== id);
+        } else {
+          const todo = state.todos.find(t => t.id === id);
+          if (todo) todo.text = trimmed;
+        }
+        state.editingId = null;
+      });
+    }
+
+    function cancelEdit() {
+      state.editingId = null;
+      render();
+    }
+
+    function clearCompleted() {
+      setState(() => {
+        state.todos = state.todos.filter(t => !t.completed);
+      });
+    }
+
+    // ==========================================
+    // 3. DOM REFERENCES & RENDERING
+    // ==========================================
+    const formEl = document.getElementById('todo-form');
+    const inputEl = document.getElementById('todo-input');
+    const listEl = document.getElementById('todo-list');
+    const filterGroupEl = document.getElementById('filter-group');
+    const countEl = document.getElementById('task-count');
+    const clearBtnEl = document.getElementById('clear-completed');
+
+    function getFilteredTodos() {
+      if (state.filter === 'active') {
+        return state.todos.filter(t => !t.completed);
+      }
+      if (state.filter === 'completed') {
+        return state.todos.filter(t => t.completed);
+      }
+      return state.todos;
+    }
+
+    function render() {
+      // Update active filter button styling
+      filterGroupEl.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === state.filter);
+      });
+
+      // Update remaining active task counter
+      const activeCount = state.todos.filter(t => !t.completed).length;
+      countEl.textContent = `${activeCount} ${activeCount === 1 ? 'item' : 'items'} left`;
+
+      // Render filtered list
+      const visibleTodos = getFilteredTodos();
+      listEl.innerHTML = '';
+
+      if (visibleTodos.length === 0) {
+        const emptyLi = document.createElement('li');
+        emptyLi.className = 'empty-state';
+        emptyLi.textContent = `No ${state.filter === 'all' ? '' : state.filter + ' '}tasks found.`;
+        listEl.appendChild(emptyLi);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      visibleTodos.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = `todo-item ${todo.completed ? 'completed' : ''}`;
+        li.dataset.id = todo.id;
+
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'todo-left';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'todo-checkbox';
+        checkbox.checked = todo.completed;
+        checkbox.dataset.action = 'toggle';
+
+        leftDiv.appendChild(checkbox);
+
+        // Render inline input if this item is being edited
+        if (state.editingId === todo.id) {
+          const editInput = document.createElement('input');
+          editInput.type = 'text';
+          editInput.className = 'edit-input';
+          editInput.value = todo.text;
+          editInput.dataset.action = 'edit-input';
+          leftDiv.appendChild(editInput);
+
+          // Auto-focus after DOM insertion
+          setTimeout(() => {
+            editInput.focus();
+            editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+          }, 0);
+        } else {
+          const span = document.createElement('span');
+          span.className = 'todo-text';
+          span.textContent = todo.text;
+          span.dataset.action = 'label';
+          leftDiv.appendChild(span);
+        }
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'todo-actions';
+
+        if (state.editingId !== todo.id) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'action-btn';
+          editBtn.textContent = 'Edit';
+          editBtn.dataset.action = 'edit';
+          actionsDiv.appendChild(editBtn);
+        }
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'action-btn delete';
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.dataset.action = 'delete';
+        actionsDiv.appendChild(deleteBtn);
+
+        li.appendChild(leftDiv);
+        li.appendChild(actionsDiv);
+        fragment.appendChild(li);
+      });
+
+      listEl.appendChild(fragment);
+    }
+
+    // ==========================================
+    // 4. EVENT LISTENERS & EVENT DELEGATION
+    // ==========================================
+
+    // Create task
+    formEl.addEventListener('submit', e => {
+      e.preventDefault();
+      addTodo(inputEl.value);
+      inputEl.value = '';
+      inputEl.focus();
+    });
+
+    // Delegated filter clicks
+    filterGroupEl.addEventListener('click', e => {
+      const btn = e.target.closest('.filter-btn');
+      if (!btn) return;
+      state.filter = btn.dataset.filter;
+      state.editingId = null;
+      render();
+    });
+
+    // Delegated task actions (Toggle, Edit, Delete)
+    listEl.addEventListener('click', e => {
+      const itemEl = e.target.closest('.todo-item');
+      if (!itemEl) return;
+
+      const id = itemEl.dataset.id;
+      const action = e.target.dataset.action;
+
+      if (action === 'toggle') {
+        toggleTodo(id);
+      } else if (action === 'edit') {
+        startEditing(id);
+      } else if (action === 'delete') {
+        deleteTodo(id);
+      }
+    });
+
+    // Delegated double-click to edit
+    listEl.addEventListener('dblclick', e => {
+      if (e.target.dataset.action === 'label') {
+        const itemEl = e.target.closest('.todo-item');
+        if (itemEl) startEditing(itemEl.dataset.id);
+      }
+    });
+
+    // Delegated keyboard support for inline editing (Enter to save, Escape to cancel)
+    listEl.addEventListener('keydown', e => {
+      if (e.target.dataset.action !== 'edit-input') return;
+      const itemEl = e.target.closest('.todo-item');
+      if (!itemEl) return;
+
+      if (e.key === 'Enter') {
+        commitEdit(itemEl.dataset.id, e.target.value);
+      } else if (e.key === 'Escape') {
+        cancelEdit();
+      }
+    });
+
+    // Save edit when input loses focus
+    listEl.addEventListener('focusout', e => {
+      if (e.target.dataset.action === 'edit-input') {
+        const itemEl = e.target.closest('.todo-item');
+        if (itemEl && state.editingId === itemEl.dataset.id) {
+          commitEdit(itemEl.dataset.id, e.target.value);
+        }
+      }
+    });
+
+    // Clear all completed tasks
+    clearBtnEl.addEventListener('click', clearCompleted);
+
+    // Initial render on page load
+    render();
+  </script>
+</body>
+</html>
