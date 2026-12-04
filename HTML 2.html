@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Responsive Portfolio</title>
+  <style>
+    /* 1. CSS VARIABLES (LIGHT & DARK THEME) */
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --border: #334155;
+    }
+
+    /* 2. BASE & RESET */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    /* 3. PAGE LAYOUT (CSS GRID) */
+    .layout {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* 4. HEADER & NAV (FLEXBOX) */
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-links {
+      display: none;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    button {
+      padding: 0.4rem 0.8rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* 5. HERO & PROJECTS (MOBILE-FIRST GRID) */
+    main { padding: 2.5rem 0; }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .hero h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+    .hero p { color: var(--muted); }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .card p { color: var(--muted); font-size: 0.95rem; }
+    .card span { color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* 6. MOBILE-FIRST MEDIA QUERIES */
+    @media (min-width: 640px) {
+      .nav-links { display: flex; }
+      .projects-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 2fr 1fr; align-items: center; }
+      .projects-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="layout">
+    <header>
+      <div class="container nav">
+        <strong>Portfolio</strong>
+        <ul class="nav-links">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+        <button id="theme-btn">Toggle Theme</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div>
+          <h1>Software &amp; Web Developer</h1>
+          <p>Building clean, responsive web interfaces and backend applications in Python.</p>
+        </div>
+        <div class="card">
+          <strong>Status</strong>
+          <p>Open for freelance and full-time roles.</p>
+        </div>
+      </section>
+
+      <section id="work">
+        <h2>Projects</h2>
+        <div class="projects-grid">
+          <article class="card">
+            <h3>Railway Reservation System</h3>
+            <p>Ticket booking, train scheduling, and seat availability management system.</p>
+            <span>Python &bull; File Handling / SQL</span>
+          </article>
+          <article class="card">
+            <h3>Portfolio Grid</h3>
+            <p>Mobile-first layout adapting seamlessly across phone, tablet, and desktop.</p>
+            <span>CSS Grid &bull; Flexbox</span>
+          </article>
+          <article class="card">
+            <h3>Card Game</h3>
+            <p>Deck shuffling, turn-based gameplay logic, and automated score tracking.</p>
+            <span>Python &bull; OOP</span>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact">
+      &copy; 2026 Portfolio &bull; Built with Semantic HTML &amp; CSS3
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById('theme-btn');
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+    });
+  </script>
+</body>
+</html>
